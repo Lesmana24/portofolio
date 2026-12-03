@@ -90,6 +90,14 @@ const translations = {
                 impact: "Setiap perangkat menjadi replika penuh yang selalu konvergen tanpa konflik, mencegah overselling kuota bantuan secara matematis, mendukung Emergency Quota Override teraudit, serta lolos hingga Semifinal STACK 2026 (GDGoC ITB).",
                 quote: `"Menjaga akurasi logistik kemanusiaan tetap konvergen dan bebas konflik, bahkan saat jaringan internet terputus total."`
             },
+            signbridge: {
+                title: "SignBridge: Penerjemah BISINDO Real-Time",
+                badge: "Mobile AI & Accessibility",
+                problem: "Hambatan komunikasi antara teman tuli pengguna Bahasa Isyarat Indonesia (BISINDO) dan masyarakat luas sering terjadi karena kurangnya pemahaman isyarat serta ketergantungan pada koneksi internet.",
+                challenge: "Menjalankan inferensi TensorFlow Lite secara 100% offline di perangkat mobile tanpa membuat UI kamera patah-patah. Diterapkan Dart Isolates (multithreading) untuk menjaga 60 FPS serta algoritma Center Crop & UV Mapping presisi untuk frame YUV420 ke tensor 224x224.",
+                impact: "Menerjemahkan gerakan BISINDO menjadi teks dan suara (Text-to-Speech) secara real-time dengan latensi sangat rendah, UI kontras tinggi (#0A192F & #FFD700), dan dikembangkan untuk kompetisi UNITY #14.",
+                quote: `"Mendobrak batasan komunikasi dengan AI on-device yang cepat, privat, dan aksesibel bagi semua."`
+            },
             news_aggregator: {
                 title: "Concurrent AI News Aggregator & Intelligence Newsroom",
                 badge: "AI & Distributed Systems",
@@ -264,6 +272,14 @@ const translations = {
                 challenge: "Designed a zero-server offline-first PWA using a strict monorepo architecture (crdt-core, sync, app). Implemented state-based CvRDTs (PN-Counter, OR-Set) and a Bounded Counter in IndexedDB (Dexie), alongside compressed QR frame sync (RL1 + CRC-32) and BroadcastChannel mesh.",
                 impact: "Turns every device into a full replica that converges conflict-free, mathematically prevents quota overselling, supports audited Emergency Quota Overrides, and reached the Semifinals of STACK 2026 (GDGoC ITB).",
                 quote: `"Keeping humanitarian logistics accurate, convergent, and conflict-free even when the internet is completely down."`
+            },
+            signbridge: {
+                title: "SignBridge: Real-Time BISINDO Translator",
+                badge: "Mobile AI & Accessibility",
+                problem: "Communication barriers between deaf individuals using Indonesian Sign Language (BISINDO) and the broader public often occur due to limited sign language literacy and reliance on internet connectivity.",
+                challenge: "Running TensorFlow Lite inference 100% offline on mobile devices without dropping camera UI frames. Implemented Dart Isolates (multithreading) to maintain 60 FPS and a Center Crop & UV Mapping algorithm for YUV420 frames into 224x224 tensors.",
+                impact: "Translates BISINDO gestures into real-time text and speech (TTS) with ultra-low latency, high-contrast accessible UI (#0A192F & #FFD700), built for the UNITY #14 Software Development competition.",
+                quote: `"Breaking communication barriers with fast, private, and accessible on-device AI for everyone."`
             },
             news_aggregator: {
                 title: "Concurrent AI News Aggregator & Intelligence Newsroom",
