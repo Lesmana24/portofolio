@@ -1224,8 +1224,56 @@ document.addEventListener('DOMContentLoaded', function() {
         // No wheel interception, no mousedown hijacking, no lag!
     }
 
-    // Initialize 3D Engines
+    // 11. --- TECH STACK INFINITE MARQUEE ---
+    function initTechStackMarquee() {
+        const techContainers = document.querySelectorAll('.project-tech');
+        if (!techContainers.length) return;
+
+        techContainers.forEach(container => {
+            if (container.dataset.marqueeInit === 'true') return;
+            const originalTags = Array.from(container.querySelectorAll('.tech-tag'));
+            if (!originalTags.length) return;
+
+            container.dataset.marqueeInit = 'true';
+
+            const track = document.createElement('div');
+            track.className = 'project-tech-track';
+
+            const groupA = document.createElement('div');
+            groupA.className = 'tech-marquee-group';
+
+            originalTags.forEach(tag => groupA.appendChild(tag));
+            track.appendChild(groupA);
+            container.appendChild(track);
+
+            // Ensure groupA is wide enough to fill container cleanly before looping
+            const containerWidth = container.clientWidth || 330;
+            let guard = 0;
+            while (groupA.scrollWidth < containerWidth && guard < 4) {
+                originalTags.forEach(tag => {
+                    const extra = tag.cloneNode(true);
+                    extra.setAttribute('aria-hidden', 'true');
+                    groupA.appendChild(extra);
+                });
+                guard++;
+            }
+
+            // Clone groupA -> groupB for seamless -50% loop
+            const groupB = groupA.cloneNode(true);
+            groupB.classList.add('tech-marquee-group--clone');
+            groupB.setAttribute('aria-hidden', 'true');
+            track.appendChild(groupB);
+
+            // Consistent scroll velocity (~35px/s)
+            const halfWidth = groupA.scrollWidth || 360;
+            const duration = Math.max(10, Math.round((halfWidth / 35) * 10) / 10);
+            track.style.setProperty('--marquee-duration', `${duration}s`);
+        });
+    }
+
+    // Initialize 3D Engines & Marquee
     initScrollMorphing3D();
     initPortfolioSmoothScroll();
+    initTechStackMarquee();
 
 });
