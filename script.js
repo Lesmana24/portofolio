@@ -1327,6 +1327,30 @@ document.addEventListener('DOMContentLoaded', function() {
             }, { rootMargin: '100px 0px' });
             marqueeObserver.observe(portfolioSection);
         }
+
+        // Pause off-screen cards inside horizontal #portfolio-grid & pause briefly while scrolling
+        if (portfolioGrid && 'IntersectionObserver' in window) {
+            const cardObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    entry.target.classList.toggle('card-offscreen', !entry.isIntersecting);
+                });
+            }, { root: portfolioGrid, rootMargin: '0px 80px' });
+
+            document.querySelectorAll('.storytelling-card').forEach(card => {
+                cardObserver.observe(card);
+            });
+        }
+
+        if (portfolioGrid && portfolioSection) {
+            let horizontalScrollTimer = null;
+            portfolioGrid.addEventListener('scroll', () => {
+                portfolioSection.classList.add('portfolio-offscreen');
+                if (horizontalScrollTimer) clearTimeout(horizontalScrollTimer);
+                horizontalScrollTimer = setTimeout(() => {
+                    portfolioSection.classList.remove('portfolio-offscreen');
+                }, 150);
+            }, { passive: true });
+        }
     }
 
     // Initialize 3D Engines & Marquee
