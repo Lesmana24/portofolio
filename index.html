@@ -367,6 +367,69 @@
                 <div class="portfolio-wrapper">
                     <div class="portfolio-grid" id="portfolio-grid">
                         
+                        <!-- ResilioLog: Offline-First Disaster-Relief Logistics PWA -->
+                        <article class="project-card storytelling-card" data-category="web ai-iot">
+                            <div class="project-media aspect-video dual-images">
+                                <div class="image-wrapper">
+                                    <img src="images/resiliolog-command-center.jpg" alt="ResilioLog Command Center Map & Stock" loading="lazy">
+                                    <span class="image-badge" data-i18n-html="projects.resiliolog.badge_command"><i class="fas fa-map-marked-alt"></i> Command Center</span>
+                                </div>
+                                <div class="image-wrapper">
+                                    <img src="images/resiliolog-p2p-sync.jpg" alt="ResilioLog Offline P2P & QR Sync" loading="lazy">
+                                    <span class="image-badge" data-i18n-html="projects.resiliolog.badge_sync"><i class="fas fa-qrcode"></i> Offline P2P Sync</span>
+                                </div>
+                            </div>
+                            <div class="project-content">
+                                <h3 class="project-title" data-i18n="projects.resiliolog.title">ResilioLog: Offline-First Disaster-Relief Logistics</h3>
+                                
+                                <div class="story-accordion">
+                                    <div class="story-block">
+                                        <span class="story-label" data-i18n-html="portfolio.story_label_problem"><i class="fas fa-exclamation-circle"></i> Masalah & Latar Belakang</span>
+                                        <p class="story-text" data-i18n="projects.resiliolog.problem">Saat bencana terjadi, relawan posko logistik sering beroperasi tanpa koneksi internet. Pencatatan kertas dan pesan acak memicu data hilang, distribusi ganda, serta stok bentrok ketika server pusat tidak dapat dijangkau.</p>
+                                    </div>
+
+                                    <div class="story-details">
+                                        <div class="story-block">
+                                            <span class="story-label" data-i18n-html="portfolio.story_label_challenge"><i class="fas fa-puzzle-piece"></i> Tantangan Unik</span>
+                                            <p class="story-text" data-i18n="projects.resiliolog.challenge">Merancang PWA offline-first tanpa server pusat dengan arsitektur monorepo (crdt-core, sync, app). Mengimplementasikan state-based CvRDTs (PN-Counter, OR-Set) dan Bounded Counter di IndexedDB (Dexie) serta protokol sinkronisasi zero-server via QR frame terkompresi (RL1 + CRC-32) dan BroadcastChannel mesh.</p>
+                                        </div>
+
+                                        <div class="story-block">
+                                            <span class="story-label" data-i18n-html="portfolio.story_label_impact"><i class="fas fa-chart-line"></i> Dampak & Solusi Teknis</span>
+                                            <p class="story-text" data-i18n="projects.resiliolog.impact">Setiap perangkat menjadi replika penuh yang selalu konvergen tanpa konflik, mencegah overselling kuota bantuan secara matematis, mendukung Emergency Quota Override teraudit, serta lolos hingga Semifinal STACK 2026 (GDGoC ITB).</p>
+                                        </div>
+                                    </div>
+
+                                    <button class="expand-toggle-btn" data-i18n="portfolio.btn_expand_more">▼ Baca Selengkapnya</button>
+                                </div>
+
+                                <blockquote class="project-quote" data-i18n="projects.resiliolog.quote">
+                                    "Menjaga akurasi logistik kemanusiaan tetap konvergen dan bebas konflik, bahkan saat jaringan internet terputus total."
+                                </blockquote>
+
+                                <div class="project-tech">
+                                    <span class="tech-tag">TypeScript</span>
+                                    <span class="tech-tag">React 19</span>
+                                    <span class="tech-tag">PWA & Service Worker</span>
+                                    <span class="tech-tag">CvRDT (PN-Counter & OR-Set)</span>
+                                    <span class="tech-tag">Bounded Counter</span>
+                                    <span class="tech-tag">Dexie (IndexedDB)</span>
+                                    <span class="tech-tag">Tailwind CSS v4</span>
+                                    <span class="tech-tag">Zod & fflate</span>
+                                    <span class="tech-tag">QR Relay (RL1)</span>
+                                </div>
+
+                                <div class="project-footer">
+                                    <a href="https://resiliolog.netlify.app/" class="project-link" target="_blank" rel="noopener" data-i18n-html="portfolio.btn_demo">
+                                        <span>Uji Coba Aplikasi</span> <i class="fas fa-external-link-alt"></i>
+                                    </a>
+                                    <a href="https://github.com/Lesmana24/ResilioLog" class="project-link" target="_blank" rel="noopener" data-i18n-html="portfolio.btn_repo">
+                                        <span>Jelajahi Kode Repositori</span> <i class="fab fa-github"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
                         <!-- Concurrent AI News Aggregator & Intelligence Newsroom Project -->
                         <article class="project-card storytelling-card" data-category="web ai-iot">
                             <div class="project-media aspect-video dual-images">

@@ -80,6 +80,16 @@ const translations = {
             btn_reset_search: `<i class="fas fa-redo"></i> Reset Pencarian`
         },
         projects: {
+            resiliolog: {
+                title: "ResilioLog: Offline-First Disaster-Relief Logistics",
+                badge: "Offline-First PWA & CRDT",
+                badge_command: `<i class="fas fa-map-marked-alt"></i> Command Center`,
+                badge_sync: `<i class="fas fa-qrcode"></i> Offline P2P Sync`,
+                problem: "Saat bencana terjadi, relawan posko logistik sering beroperasi tanpa koneksi internet. Pencatatan kertas dan pesan acak memicu data hilang, distribusi ganda, serta stok bentrok ketika server pusat tidak dapat dijangkau.",
+                challenge: "Merancang PWA offline-first tanpa server pusat dengan arsitektur monorepo (crdt-core, sync, app). Mengimplementasikan state-based CvRDTs (PN-Counter, OR-Set) dan Bounded Counter di IndexedDB (Dexie) serta protokol sinkronisasi zero-server via QR frame terkompresi (RL1 + CRC-32) dan BroadcastChannel mesh.",
+                impact: "Setiap perangkat menjadi replika penuh yang selalu konvergen tanpa konflik, mencegah overselling kuota bantuan secara matematis, mendukung Emergency Quota Override teraudit, serta lolos hingga Semifinal STACK 2026 (GDGoC ITB).",
+                quote: `"Menjaga akurasi logistik kemanusiaan tetap konvergen dan bebas konflik, bahkan saat jaringan internet terputus total."`
+            },
             news_aggregator: {
                 title: "Concurrent AI News Aggregator & Intelligence Newsroom",
                 badge: "AI & Distributed Systems",
@@ -245,6 +255,16 @@ const translations = {
             btn_reset_search: `<i class="fas fa-redo"></i> Reset Search`
         },
         projects: {
+            resiliolog: {
+                title: "ResilioLog: Offline-First Disaster-Relief Logistics",
+                badge: "Offline-First PWA & CRDT",
+                badge_command: `<i class="fas fa-map-marked-alt"></i> Command Center`,
+                badge_sync: `<i class="fas fa-qrcode"></i> Offline P2P Sync`,
+                problem: "During disasters, local logistics volunteers often operate with intermittent or zero internet connectivity. Paper logs and ad-hoc chats lead to lost records, duplicate distributions, and conflicting stock counts when central servers are unreachable.",
+                challenge: "Designed a zero-server offline-first PWA using a strict monorepo architecture (crdt-core, sync, app). Implemented state-based CvRDTs (PN-Counter, OR-Set) and a Bounded Counter in IndexedDB (Dexie), alongside compressed QR frame sync (RL1 + CRC-32) and BroadcastChannel mesh.",
+                impact: "Turns every device into a full replica that converges conflict-free, mathematically prevents quota overselling, supports audited Emergency Quota Overrides, and reached the Semifinals of STACK 2026 (GDGoC ITB).",
+                quote: `"Keeping humanitarian logistics accurate, convergent, and conflict-free even when the internet is completely down."`
+            },
             news_aggregator: {
                 title: "Concurrent AI News Aggregator & Intelligence Newsroom",
                 badge: "AI & Distributed Systems",
