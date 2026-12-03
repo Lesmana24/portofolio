@@ -1087,9 +1087,7 @@ button {
     max-width: 85vw;
     scroll-snap-align: start;
     background-color: var(--bg-card);
-    background-color: color-mix(in srgb, var(--bg-card) 88%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background-color: color-mix(in srgb, var(--bg-card) 93%, transparent);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     overflow: hidden;
@@ -1099,6 +1097,7 @@ button {
     flex-direction: column;
     justify-content: space-between;
     height: auto;
+    contain: layout style;
 }
 
 .storytelling-card.hidden {
@@ -1147,29 +1146,27 @@ button {
     position: absolute;
     bottom: 8px;
     left: 8px;
-    background-color: rgba(0, 0, 0, 0.75);
+    background-color: rgba(0, 0, 0, 0.82);
     color: #ffffff;
     font-size: 0.7rem;
     padding: 0.25rem 0.5rem;
     border-radius: var(--radius-sm);
-    backdrop-filter: blur(4px);
-    transition: all var(--transition-fast);
+    transition: opacity var(--transition-fast);
 }
 
 .project-badge {
     position: absolute;
     top: 12px;
     right: 12px;
-    background-color: rgba(9, 9, 11, 0.88);
+    background-color: rgba(9, 9, 11, 0.92);
     color: var(--accent-badge-text);
     border: 1px solid rgba(234, 88, 12, 0.35);
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.3rem 0.75rem;
     border-radius: var(--radius-full);
-    backdrop-filter: blur(8px);
     z-index: 2;
-    transition: all var(--transition-fast);
+    transition: opacity var(--transition-fast);
 }
 
 [data-theme="light"] .project-badge {
@@ -1298,9 +1295,9 @@ button {
     align-items: center;
     width: max-content;
     animation: tech-marquee var(--marquee-duration, 18s) linear infinite;
-    will-change: transform;
 }
 
+.portfolio-offscreen .project-tech-track,
 .project-tech:hover .project-tech-track,
 .storytelling-card:hover .project-tech-track {
     animation-play-state: paused;

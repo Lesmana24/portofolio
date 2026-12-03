@@ -385,37 +385,58 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 3000);
     }
 
-    // 6. --- SCROLL SPY & BACK TO TOP BUTTON ---
-    const sections = document.querySelectorAll('section[id]');
+    // 6. --- SCROLL SPY & BACK TO TOP BUTTON (rAF-Throttled & Passive) ---
+    const sections = Array.from(document.querySelectorAll('section[id]'));
     const backToTopBtn = document.getElementById('back-to-top');
+    const sectionNavMap = sections.map(sec => ({
+        el: sec,
+        id: sec.getAttribute('id'),
+        navLink: document.querySelector(`.nav-link[href*='${sec.getAttribute('id')}']`)
+    }));
+
+    let sectionMetrics = [];
+    function updateSectionMetrics() {
+        sectionMetrics = sectionNavMap.map(item => ({
+            ...item,
+            top: item.el.offsetTop - 120,
+            bottom: item.el.offsetTop - 120 + item.el.offsetHeight
+        }));
+    }
+    updateSectionMetrics();
+    window.addEventListener('resize', updateSectionMetrics, { passive: true });
+
+    let lastActiveSectionId = null;
+    let lastBackToTopVisible = false;
+    let scrollSpyTicking = false;
 
     window.addEventListener('scroll', () => {
-        let scrollY = window.pageYOffset;
+        if (scrollSpyTicking) return;
+        scrollSpyTicking = true;
+        requestAnimationFrame(() => {
+            const scrollY = window.pageYOffset;
 
-        // Scroll spy
-        sections.forEach(current => {
-            const sectionHeight = current.offsetHeight;
-            const sectionTop = current.offsetTop - 120;
-            const sectionId = current.getAttribute('id');
-            const navLink = document.querySelector(`.nav-link[href*='${sectionId}']`);
-
-            if (navLink) {
-                if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-                    navLinks.forEach(l => l.classList.remove('active'));
-                    navLink.classList.add('active');
+            for (let i = 0; i < sectionMetrics.length; i++) {
+                const item = sectionMetrics[i];
+                if (item.navLink && scrollY > item.top && scrollY <= item.bottom) {
+                    if (lastActiveSectionId !== item.id) {
+                        lastActiveSectionId = item.id;
+                        navLinks.forEach(l => l.classList.remove('active'));
+                        item.navLink.classList.add('active');
+                    }
+                    break;
                 }
             }
-        });
 
-        // Back to top button toggle
-        if (backToTopBtn) {
-            if (scrollY > 400) {
-                backToTopBtn.classList.add('show');
-            } else {
-                backToTopBtn.classList.remove('show');
+            if (backToTopBtn) {
+                const shouldShow = scrollY > 400;
+                if (shouldShow !== lastBackToTopVisible) {
+                    lastBackToTopVisible = shouldShow;
+                    backToTopBtn.classList.toggle('show', shouldShow);
+                }
             }
-        }
-    });
+            scrollSpyTicking = false;
+        });
+    }, { passive: true });
 
     if (backToTopBtn) {
         backToTopBtn.addEventListener('click', () => {
@@ -690,10 +711,17 @@ document.addEventListener('DOMContentLoaded', function() {
         function animateCanvas() {
             if (!isTabActive) return;
 
+            frameCounter++;
+            // Run background 2D telemetry at ~30fps to preserve GPU/CPU headroom for 60fps scroll & 3D
+            if (frameCounter % 2 !== 0) {
+                animationFrameId = requestAnimationFrame(animateCanvas);
+                return;
+            }
+
             ctx.clearRect(0, 0, width, height);
             const colors = getThemeColors();
             const maxDistance = 125;
-            frameCounter++;
+            const maxDistanceSq = maxDistance * maxDistance;
 
             // 1. Process Shockwaves
             for (let s = shockwaves.length - 1; s >= 0; s--) {
@@ -741,9 +769,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 for (let j = i + 1; j < particles.length; j++) {
                     const dx = particles[i].x - particles[j].x;
                     const dy = particles[i].y - particles[j].y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    const distSq = dx * dx + dy * dy;
 
-                    if (dist < maxDistance) {
+                    if (distSq < maxDistanceSq) {
+                        const dist = Math.sqrt(distSq);
                         const alpha = (1 - dist / maxDistance) * 0.18;
                         ctx.beginPath();
                         ctx.moveTo(particles[i].x, particles[i].y);
@@ -819,7 +848,7 @@ document.addEventListener('DOMContentLoaded', function() {
             antialias: true,
             powerPreference: 'high-performance'
         });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.setSize(window.innerWidth, window.innerHeight);
 
         // Master 3D Group
@@ -962,13 +991,41 @@ document.addEventListener('DOMContentLoaded', function() {
         pointLight2.position.set(-5, -4, 4);
         scene.add(pointLight2);
 
+        // Cached layout metrics (avoids forced reflow on every scroll/animation frame)
+        let isDesktop = window.innerWidth >= 992;
+        let maxScroll = (document.documentElement.scrollHeight - window.innerHeight) || 1;
+        let cachedHeroPos = { x: 2.2, y: 0 };
+
+        function computeHeroWorldPos() {
+            const visualEl = document.getElementById('hero-3d-visual');
+            if (!visualEl) return { x: 2.2, y: 0 };
+            const rect = visualEl.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = (rect.top + (window.pageYOffset || document.documentElement.scrollTop)) + rect.height / 2;
+
+            const ndcX = (cx / window.innerWidth) * 2 - 1;
+            const ndcY = -(cy / window.innerHeight) * 2 + 1;
+
+            const vHeight = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
+            const vWidth = vHeight * camera.aspect;
+
+            return {
+                x: (ndcX * vWidth) / 2,
+                y: Math.max(-1.2, Math.min(1.2, (ndcY * vHeight) / 2))
+            };
+        }
+
         // Resize Handler
         function resizeScene() {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            isDesktop = window.innerWidth >= 992;
+            maxScroll = (document.documentElement.scrollHeight - window.innerHeight) || 1;
+            cachedHeroPos = computeHeroWorldPos();
         }
-        window.addEventListener('resize', resizeScene);
+        window.addEventListener('resize', resizeScene, { passive: true });
+        cachedHeroPos = computeHeroWorldPos();
 
         // ==========================================
         // 8. SCROLL-DRIVEN MORPHING STATE MACHINE
@@ -978,14 +1035,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
         let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
         let scrollVelocity = 0;
-        let currentProgress = 0;
+        let currentProgress = Math.max(0, Math.min(1, lastScrollY / maxScroll));
 
         window.addEventListener('scroll', () => {
             const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
-            scrollVelocity = (currentScrollY - lastScrollY) * 0.003;
+            scrollVelocity = Math.max(-0.25, Math.min(0.25, (currentScrollY - lastScrollY) * 0.0025));
             lastScrollY = currentScrollY;
-
-            const maxScroll = (document.documentElement.scrollHeight - window.innerHeight) || 1;
             currentProgress = Math.max(0, Math.min(1, currentScrollY / maxScroll));
         }, { passive: true });
 
@@ -1029,29 +1084,9 @@ document.addEventListener('DOMContentLoaded', function() {
             heroWrapper.addEventListener('pointercancel', stopDrag);
         }
 
-        // Compute Hero Visual Area 3D World Position dynamically
-        function getHeroVisualWorldPos() {
-            const visualEl = document.getElementById('hero-3d-visual');
-            if (!visualEl) return { x: 2.2, y: 0 };
-            const rect = visualEl.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-
-            const ndcX = (cx / window.innerWidth) * 2 - 1;
-            const ndcY = -(cy / window.innerHeight) * 2 + 1;
-
-            const vHeight = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
-            const vWidth = vHeight * camera.aspect;
-
-            return {
-                x: (ndcX * vWidth) / 2,
-                y: (ndcY * vHeight) / 2
-            };
-        }
-
         // Target state variables
-        let targetX = 2.4;
-        let targetY = 0.2;
+        let targetX = cachedHeroPos.x;
+        let targetY = cachedHeroPos.y;
         let targetZ = 0;
         let targetScale = 1.0;
         let targetCoreOpacity = 0.9;
@@ -1060,6 +1095,9 @@ document.addEventListener('DOMContentLoaded', function() {
         let targetPortalOpacity = 0.0;
         let targetBeaconOpacity = 0.0;
         let activePhaseName = '';
+        let activePhaseIcon = '';
+        let lastRenderedPhase = '';
+        let lastRenderedLang = '';
 
         let frameCount = 0;
 
@@ -1069,9 +1107,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             frameCount++;
             const time = frameCount * 0.015;
-
-            const isDesktop = window.innerWidth >= 992;
-            const heroPos = getHeroVisualWorldPos();
+            const heroPos = cachedHeroPos;
 
             // Compute Morph Phase based on Scroll Progress (0.0 to 1.0)
             if (currentProgress < 0.22) {
@@ -1089,7 +1125,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 targetBeaconOpacity = 0.0;
 
                 activePhaseName = 'phase_core';
-                if (heroBadgeIcon) heroBadgeIcon.className = 'fas fa-cube';
+                activePhaseIcon = 'fas fa-cube';
             } else if (currentProgress < 0.52) {
                 // PHASE 2: NEURAL LATTICE (About Section)
                 const p = (currentProgress - 0.22) / 0.30;
@@ -1105,7 +1141,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 targetBeaconOpacity = 0.0;
 
                 activePhaseName = 'phase_lattice';
-                if (heroBadgeIcon) heroBadgeIcon.className = 'fas fa-network-wired';
+                activePhaseIcon = 'fas fa-network-wired';
             } else if (currentProgress < 0.80) {
                 // PHASE 3: CYBER PORTAL (Portfolio Section)
                 const p = (currentProgress - 0.52) / 0.28;
@@ -1121,7 +1157,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 targetBeaconOpacity = 0.0;
 
                 activePhaseName = 'phase_portal';
-                if (heroBadgeIcon) heroBadgeIcon.className = 'fas fa-circle-notch';
+                activePhaseIcon = 'fas fa-circle-notch';
             } else {
                 // PHASE 4: TELEMETRY BEACON (Contact Section)
                 const p = (currentProgress - 0.80) / 0.20;
@@ -1137,15 +1173,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 targetBeaconOpacity = p * 0.85; // Radar rings radiate!
 
                 activePhaseName = 'phase_beacon';
-                if (heroBadgeIcon) heroBadgeIcon.className = 'fas fa-broadcast-tower';
+                activePhaseIcon = 'fas fa-broadcast-tower';
             }
 
-            // Update HUD text if language dictionary available
-            if (heroBadgeText && typeof translations !== 'undefined') {
-                const lang = document.documentElement.getAttribute('lang') || 'id';
-                const transObj = translations[lang] && translations[lang].hero;
-                if (transObj && transObj[activePhaseName]) {
-                    heroBadgeText.textContent = transObj[activePhaseName];
+            // Update HUD DOM ONLY when phase or language actually changes (zero per-frame DOM writes)
+            const currentLang = document.documentElement.getAttribute('lang') || 'id';
+            if (activePhaseName !== lastRenderedPhase || currentLang !== lastRenderedLang) {
+                lastRenderedPhase = activePhaseName;
+                lastRenderedLang = currentLang;
+                if (heroBadgeIcon) heroBadgeIcon.className = activePhaseIcon;
+                if (heroBadgeText && typeof translations !== 'undefined') {
+                    const transObj = translations[currentLang] && translations[currentLang].hero;
+                    if (transObj && transObj[activePhaseName]) {
+                        heroBadgeText.textContent = transObj[activePhaseName];
+                    }
                 }
             }
 
@@ -1158,12 +1199,18 @@ document.addEventListener('DOMContentLoaded', function() {
             const newScale = curScale + (targetScale - curScale) * 0.08;
             masterGroup.scale.set(newScale, newScale, newScale);
 
-            // Smooth Opacity Transitions
+            // Smooth Opacity Transitions + visibility culling for hidden geometries
             coreWireMat.opacity += (targetCoreOpacity - coreWireMat.opacity) * 0.08;
             innerCrystalMat.opacity += (targetCrystalOpacity - innerCrystalMat.opacity) * 0.08;
             latticeWireMat.opacity += (targetLatticeOpacity - latticeWireMat.opacity) * 0.08;
             portalMat.opacity += (targetPortalOpacity - portalMat.opacity) * 0.08;
             portalInnerMat.opacity += (targetPortalOpacity * 0.7 - portalInnerMat.opacity) * 0.08;
+
+            coreWire.visible = coreWireMat.opacity > 0.01;
+            innerCrystal.visible = innerCrystalMat.opacity > 0.01;
+            latticeWire.visible = latticeWireMat.opacity > 0.01;
+            portalRing.visible = portalMat.opacity > 0.01;
+            portalInnerRing.visible = portalInnerMat.opacity > 0.01;
 
             // Beacon Waves Expansion Animation
             beaconWaves.forEach((wave, idx) => {
@@ -1269,6 +1316,17 @@ document.addEventListener('DOMContentLoaded', function() {
             const duration = Math.max(10, Math.round((halfWidth / 35) * 10) / 10);
             track.style.setProperty('--marquee-duration', `${duration}s`);
         });
+
+        // Pause all marquee animations when Portfolio section is off-screen
+        const portfolioSection = document.getElementById('portfolio');
+        if (portfolioSection && 'IntersectionObserver' in window) {
+            const marqueeObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    portfolioSection.classList.toggle('portfolio-offscreen', !entry.isIntersecting);
+                });
+            }, { rootMargin: '100px 0px' });
+            marqueeObserver.observe(portfolioSection);
+        }
     }
 
     // Initialize 3D Engines & Marquee
