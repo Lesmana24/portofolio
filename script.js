@@ -1650,11 +1650,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }, { passive: true });
     }
 
-    // Initialize 3D Engines, Marquee, Particle Portrait & Magnetic Type
+    // Initialize above-the-fold Hero immediately; defer below-the-fold heavy setup
     initScrollMorphing3D();
     initPortfolioSmoothScroll();
-    initTechStackMarquee();
-    initParticlePortrait();
     initMagneticType();
+
+    const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 50));
+    scheduleIdle(() => {
+        initTechStackMarquee();
+        initParticlePortrait();
+    });
 
 });
