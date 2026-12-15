@@ -1409,7 +1409,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             particles = [];
-            const step = width < 300 ? 4 : 3;
+            const step = width < 300 ? 3 : 2;
 
             for (let y = 0; y < height; y += step) {
                 for (let x = 0; x < width; x += step) {
@@ -1420,16 +1420,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     const a = imageData[idx + 3];
                     if (a < 50) continue;
 
-                    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-                    const size = step * 0.92;
                     particles.push({
-                        x: x + (Math.random() - 0.5) * 40,
-                        y: y + (Math.random() - 0.5) * 40,
+                        x: x + (Math.random() - 0.5) * 30,
+                        y: y + (Math.random() - 0.5) * 30,
                         originX: x,
                         originY: y,
                         vx: 0,
                         vy: 0,
-                        size: lum < 0.08 ? size * 0.8 : size,
+                        size: step,
                         color: `rgb(${r},${g},${b})`
                     });
                 }
@@ -1447,6 +1445,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ctx.clearRect(0, 0, width, height);
 
             const radiusSq = mouse.radius * mouse.radius;
+            let moving = mouse.active;
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
 
@@ -1464,18 +1463,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 // Spring back to origin
-                p.vx += (p.originX - p.x) * 0.08;
-                p.vy += (p.originY - p.y) * 0.08;
-                p.vx *= 0.82;
-                p.vy *= 0.82;
+                const dx0 = p.originX - p.x;
+                const dy0 = p.originY - p.y;
+                p.vx += dx0 * 0.1;
+                p.vy += dy0 * 0.1;
+                p.vx *= 0.8;
+                p.vy *= 0.8;
                 p.x += p.vx;
                 p.y += p.vy;
+
+                if (!moving && (Math.abs(dx0) > 0.25 || Math.abs(dy0) > 0.25 || Math.abs(p.vx) > 0.1 || Math.abs(p.vy) > 0.1)) {
+                    moving = true;
+                }
 
                 ctx.fillStyle = p.color;
                 ctx.fillRect(p.x, p.y, p.size, p.size);
             }
 
-            animId = requestAnimationFrame(animatePortrait);
+            if (moving) {
+                animId = requestAnimationFrame(animatePortrait);
+            } else {
+                animId = null;
+            }
         }
 
         function startLoop() {
@@ -1489,6 +1498,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mouse.x = e.clientX - rect.left;
             mouse.y = e.clientY - rect.top;
             mouse.active = true;
+            startLoop();
         }, { passive: true });
 
         canvas.addEventListener('pointerleave', () => {
