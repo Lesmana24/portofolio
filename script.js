@@ -1547,10 +1547,114 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Initialize 3D Engines, Marquee & Particle Portrait
+    // 13. --- MAGNETIC TYPE EFFECT ON HERO TITLE ---
+    function initMagneticType() {
+        const heroTitle = document.querySelector('.hero-title');
+        if (!heroTitle) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        function splitTextNodes(node) {
+            const children = Array.from(node.childNodes);
+            children.forEach(child => {
+                if (child.nodeType === Node.TEXT_NODE) {
+                    const text = child.textContent;
+                    if (!text.trim()) return;
+                    const frag = document.createDocumentFragment();
+                    const parts = text.split(/(\s+)/);
+                    parts.forEach(part => {
+                        if (!part) return;
+                        if (/^\s+$/.test(part)) {
+                            frag.appendChild(document.createTextNode(part));
+                        } else {
+                            const wordSpan = document.createElement('span');
+                            wordSpan.className = 'mag-word';
+                            for (const ch of part) {
+                                const charSpan = document.createElement('span');
+                                charSpan.className = 'mag-char';
+                                charSpan.textContent = ch;
+                                wordSpan.appendChild(charSpan);
+                            }
+                            frag.appendChild(wordSpan);
+                        }
+                    });
+                    child.parentNode.replaceChild(frag, child);
+                } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'BR' && !child.classList.contains('mag-char')) {
+                    splitTextNodes(child);
+                }
+            });
+        }
+
+        let chars = [];
+        let charCenters = [];
+
+        function rebuildMagneticChars() {
+            splitTextNodes(heroTitle);
+            chars = Array.from(heroTitle.querySelectorAll('.mag-char'));
+            charCenters = chars.map(el => {
+                const r = el.getBoundingClientRect();
+                return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+            });
+        }
+
+        rebuildMagneticChars();
+
+        // Re-split automatically if language switcher updates heroTitle innerHTML
+        const observer = new MutationObserver(() => {
+            if (!heroTitle.querySelector('.mag-char')) {
+                rebuildMagneticChars();
+            }
+        });
+        observer.observe(heroTitle, { childList: true });
+
+        let rafPending = false;
+        let pointerX = 0;
+        let pointerY = 0;
+        const maxRadius = 115;
+
+        heroTitle.addEventListener('pointermove', (e) => {
+            pointerX = e.clientX;
+            pointerY = e.clientY;
+            if (rafPending) return;
+            rafPending = true;
+            requestAnimationFrame(() => {
+                for (let i = 0; i < charCenters.length; i++) {
+                    const item = charCenters[i];
+                    const dx = pointerX - item.cx;
+                    const dy = pointerY - item.cy;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < maxRadius) {
+                        const pull = (1 - dist / maxRadius);
+                        const moveX = dx * pull * 0.32;
+                        const moveY = dy * pull * 0.32;
+                        const scale = 1 + pull * 0.12;
+                        item.el.style.transform = `translate3d(${moveX.toFixed(1)}px, ${moveY.toFixed(1)}px, 0) scale(${scale.toFixed(2)})`;
+                    } else if (item.el.style.transform) {
+                        item.el.style.transform = '';
+                    }
+                }
+                rafPending = false;
+            });
+        }, { passive: true });
+
+        heroTitle.addEventListener('pointerleave', () => {
+            for (let i = 0; i < chars.length; i++) {
+                chars[i].style.transform = '';
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            charCenters = chars.map(el => {
+                const r = el.getBoundingClientRect();
+                return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+            });
+        }, { passive: true });
+    }
+
+    // Initialize 3D Engines, Marquee, Particle Portrait & Magnetic Type
     initScrollMorphing3D();
     initPortfolioSmoothScroll();
     initTechStackMarquee();
     initParticlePortrait();
+    initMagneticType();
 
 });

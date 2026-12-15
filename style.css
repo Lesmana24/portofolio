@@ -556,6 +556,21 @@ button {
     font-weight: 700;
 }
 
+.mag-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.mag-char {
+    display: inline-block;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.hero-title .highlight-text .mag-char {
+    color: var(--accent-primary);
+}
+
 .highlight-text {
     color: var(--accent-primary);
     font-style: italic;
