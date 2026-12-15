@@ -1369,15 +1369,19 @@ document.addEventListener('DOMContentLoaded', function() {
         let isVisible = true;
         let width = 0;
         let height = 380;
+        let frameImgData = null;
+        let buf32 = null;
         const mouse = { x: -9999, y: -9999, radius: 65, active: false };
 
         function buildParticles() {
             width = wrapper.clientWidth || 320;
             height = 380;
-            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-            canvas.width = Math.floor(width * dpr);
-            canvas.height = Math.floor(height * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            canvas.width = width;
+            canvas.height = height;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+            frameImgData = ctx.createImageData(width, height);
+            buf32 = new Uint32Array(frameImgData.data.buffer);
 
             // Draw image onto offscreen canvas using object-fit: cover; object-position: center top
             const off = document.createElement('canvas');
@@ -1409,10 +1413,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             particles = [];
-            const step = width < 300 ? 3 : 2;
-
-            for (let y = 0; y < height; y += step) {
-                for (let x = 0; x < width; x += step) {
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
                     const idx = (y * width + x) * 4;
                     const r = imageData[idx];
                     const g = imageData[idx + 1];
@@ -1420,15 +1422,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     const a = imageData[idx + 3];
                     if (a < 50) continue;
 
+                    const color32 = (a << 24) | (b << 16) | (g << 8) | r;
                     particles.push({
-                        x: x + (Math.random() - 0.5) * 30,
-                        y: y + (Math.random() - 0.5) * 30,
+                        x: x + (Math.random() - 0.5) * 24,
+                        y: y + (Math.random() - 0.5) * 24,
                         originX: x,
                         originY: y,
                         vx: 0,
                         vy: 0,
-                        size: step,
-                        color: `rgb(${r},${g},${b})`
+                        color32
                     });
                 }
             }
@@ -1442,7 +1444,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            ctx.clearRect(0, 0, width, height);
+            if (!buf32 || !frameImgData) return;
+            buf32.fill(0);
 
             const radiusSq = mouse.radius * mouse.radius;
             let moving = mouse.active;
@@ -1465,10 +1468,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Spring back to origin
                 const dx0 = p.originX - p.x;
                 const dy0 = p.originY - p.y;
-                p.vx += dx0 * 0.1;
-                p.vy += dy0 * 0.1;
-                p.vx *= 0.8;
-                p.vy *= 0.8;
+                p.vx += dx0 * 0.12;
+                p.vy += dy0 * 0.12;
+                p.vx *= 0.78;
+                p.vy *= 0.78;
                 p.x += p.vx;
                 p.y += p.vy;
 
@@ -1476,9 +1479,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     moving = true;
                 }
 
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x, p.y, p.size, p.size);
+                const px = (p.x + 0.5) | 0;
+                const py = (p.y + 0.5) | 0;
+                if (px >= 0 && px < width && py >= 0 && py < height) {
+                    buf32[py * width + px] = p.color32;
+                }
             }
+
+            ctx.putImageData(frameImgData, 0, 0);
 
             if (moving) {
                 animId = requestAnimationFrame(animatePortrait);
