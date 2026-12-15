@@ -1353,9 +1353,188 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Initialize 3D Engines & Marquee
+    // 12. --- INTERACTIVE PARTICLE PORTRAIT ---
+    function initParticlePortrait() {
+        const wrapper = document.getElementById('profile-image-wrapper');
+        const img = document.getElementById('profile-source-img');
+        const canvas = document.getElementById('particle-portrait-canvas');
+        if (!wrapper || !img || !canvas) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let particles = [];
+        let animId = null;
+        let isVisible = true;
+        let width = 0;
+        let height = 380;
+        const mouse = { x: -9999, y: -9999, radius: 65, active: false };
+
+        function buildParticles() {
+            width = wrapper.clientWidth || 320;
+            height = 380;
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Draw image onto offscreen canvas using object-fit: cover; object-position: center top
+            const off = document.createElement('canvas');
+            off.width = width;
+            off.height = height;
+            const offCtx = off.getContext('2d');
+
+            const imgRatio = img.naturalWidth / img.naturalHeight;
+            const boxRatio = width / height;
+            let drawW, drawH, drawX, drawY;
+            if (imgRatio > boxRatio) {
+                drawH = height;
+                drawW = height * imgRatio;
+                drawX = (width - drawW) / 2;
+                drawY = 0;
+            } else {
+                drawW = width;
+                drawH = width / imgRatio;
+                drawX = 0;
+                drawY = 0; // center top
+            }
+            offCtx.drawImage(img, drawX, drawY, drawW, drawH);
+
+            let imageData;
+            try {
+                imageData = offCtx.getImageData(0, 0, width, height).data;
+            } catch (e) {
+                return;
+            }
+
+            particles = [];
+            const step = width < 300 ? 5 : 4;
+
+            for (let y = 0; y < height; y += step) {
+                for (let x = 0; x < width; x += step) {
+                    const idx = (y * width + x) * 4;
+                    const r = imageData[idx];
+                    const g = imageData[idx + 1];
+                    const b = imageData[idx + 2];
+                    const a = imageData[idx + 3];
+                    if (a < 50) continue;
+
+                    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                    if (lum < 0.06) continue;
+
+                    const size = 1.1 + lum * 1.3;
+                    particles.push({
+                        x: x + (Math.random() - 0.5) * 60,
+                        y: y + (Math.random() - 0.5) * 60,
+                        originX: x,
+                        originY: y,
+                        vx: 0,
+                        vy: 0,
+                        size,
+                        color: `rgb(${r},${g},${b})`
+                    });
+                }
+            }
+
+            wrapper.classList.add('particle-ready');
+        }
+
+        function animatePortrait() {
+            if (!isVisible || document.hidden) {
+                animId = null;
+                return;
+            }
+
+            ctx.clearRect(0, 0, width, height);
+
+            const radiusSq = mouse.radius * mouse.radius;
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+
+                if (mouse.active) {
+                    const dx = p.x - mouse.x;
+                    const dy = p.y - mouse.y;
+                    const distSq = dx * dx + dy * dy;
+                    if (distSq < radiusSq && distSq > 0.1) {
+                        const dist = Math.sqrt(distSq);
+                        const force = (mouse.radius - dist) / mouse.radius;
+                        const angle = Math.atan2(dy, dx);
+                        p.vx += Math.cos(angle) * force * 3.2;
+                        p.vy += Math.sin(angle) * force * 3.2;
+                    }
+                }
+
+                // Spring back to origin
+                p.vx += (p.originX - p.x) * 0.08;
+                p.vy += (p.originY - p.y) * 0.08;
+                p.vx *= 0.82;
+                p.vy *= 0.82;
+                p.x += p.vx;
+                p.y += p.vy;
+
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+            }
+
+            animId = requestAnimationFrame(animatePortrait);
+        }
+
+        function startLoop() {
+            if (!animId && isVisible && particles.length > 0) {
+                animId = requestAnimationFrame(animatePortrait);
+            }
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+            mouse.active = true;
+        }, { passive: true });
+
+        canvas.addEventListener('pointerleave', () => {
+            mouse.active = false;
+        });
+
+        if ('IntersectionObserver' in window) {
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    isVisible = entry.isIntersecting;
+                    if (isVisible) startLoop();
+                });
+            }, { rootMargin: '100px 0px' });
+            obs.observe(wrapper);
+        }
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            if (!img.complete || img.naturalWidth === 0) return;
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                buildParticles();
+                startLoop();
+            }, 200);
+        }, { passive: true });
+
+        const onReady = () => {
+            if (img.naturalWidth > 0) {
+                buildParticles();
+                startLoop();
+            }
+        };
+
+        if (img.complete && img.naturalWidth > 0) {
+            onReady();
+        } else {
+            img.addEventListener('load', onReady);
+        }
+    }
+
+    // Initialize 3D Engines, Marquee & Particle Portrait
     initScrollMorphing3D();
     initPortfolioSmoothScroll();
     initTechStackMarquee();
+    initParticlePortrait();
 
 });

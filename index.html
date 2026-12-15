@@ -213,8 +213,9 @@
                 <div class="about-grid-asymmetric">
                     <!-- Sticky Left Column: Personal Profile Card -->
                     <div class="about-card-profile sticky-profile">
-                        <div class="profile-image-wrapper">
-                            <img src="images/profil.png" alt="Foto Profil Lesmana Adhi Kusuma" class="profile-img" data-i18n-alt="about.img_alt">
+                        <div class="profile-image-wrapper" id="profile-image-wrapper">
+                            <img src="images/profil.png" alt="Foto Profil Lesmana Adhi Kusuma" class="profile-img" id="profile-source-img" data-i18n-alt="about.img_alt">
+                            <canvas id="particle-portrait-canvas" class="particle-portrait-canvas" aria-hidden="true"></canvas>
                             <div class="profile-frame-accent"></div>
                         </div>
                         <div class="profile-quick-stats">
