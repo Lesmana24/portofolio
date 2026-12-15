@@ -1409,7 +1409,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             particles = [];
-            const step = width < 300 ? 5 : 4;
+            const step = width < 300 ? 4 : 3;
 
             for (let y = 0; y < height; y += step) {
                 for (let x = 0; x < width; x += step) {
@@ -1421,17 +1421,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (a < 50) continue;
 
                     const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-                    if (lum < 0.06) continue;
-
-                    const size = 1.1 + lum * 1.3;
+                    const size = step * 0.92;
                     particles.push({
-                        x: x + (Math.random() - 0.5) * 60,
-                        y: y + (Math.random() - 0.5) * 60,
+                        x: x + (Math.random() - 0.5) * 40,
+                        y: y + (Math.random() - 0.5) * 40,
                         originX: x,
                         originY: y,
                         vx: 0,
                         vy: 0,
-                        size,
+                        size: lum < 0.08 ? size * 0.8 : size,
                         color: `rgb(${r},${g},${b})`
                     });
                 }
